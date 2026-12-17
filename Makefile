@@ -8,5 +8,5 @@ up:
 run:
 	streamlit run app.py --server.address=127.0.0.1 --server.port=8501 --server.headless=true --browser.gatherUsageStats=false
 config:
-	@python3 -c "import secrets; f=open('.env','x'); f.write('POSTGRES_PASSWORD='+secrets.token_hex(24)+'\n'); f.close()"
+	@umask 077 && python3 -c "import secrets; f=open('.env','x'); f.write('POSTGRES_PASSWORD='+secrets.token_hex(24)+'\n'); f.close()"
 	@chmod 600 .env

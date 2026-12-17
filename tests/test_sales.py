@@ -54,5 +54,16 @@ class Snapshot(unittest.TestCase):
             replace_snapshot(execute, extract(path))
             self.assertEqual(first, db.execute(query).fetchone())
             self.assertEqual(db.execute("SELECT count(*) FROM monthly").fetchone()[0], 24)
-            self.assertGreater(db.execute("SELECT count(*) FROM sales").fetchone()[0], 100000)
-            print(db.execute("SELECT store,sum(total),count(distinct sale_id),sum(cost) FROM sales WHERE status='Concluída' GROUP BY store").fetchall())
+            self.assertEqual(first[0], 146051)
+            totals = db.execute(
+                "SELECT count(distinct sale_id),sum(total) FROM sales WHERE status='Concluída'"
+            ).fetchone()
+            self.assertEqual(totals, (87859, 341767880))
+
+            db.commit()
+            rows = extract(path)
+            row = next(rows)
+            rows.close()
+            with self.assertRaises(sqlite3.IntegrityError), db:
+                replace_snapshot(execute, [row, row])
+            self.assertEqual(db.execute(query).fetchone(), first)

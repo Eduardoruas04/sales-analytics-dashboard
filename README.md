@@ -47,10 +47,20 @@ Em Análise de produtos, filtre Shopping e Shake e compare o acumulado ABC. Em A
 
 **Arquivos** • sales.py gera e verifica valores em centavos. warehouse.py executa lotes transacionais via SQLAlchemy. sql/schema.sql contém dimensões, fato e views. app.py renderiza o painel. Para abrir analysis.ipynb, instale JupyterLab e nbformat no ambiente e execute `jupyter lab`. Consulte a [implementação Power BI](docs/powerbi.md) e o [dicionário](docs/data.md).
 
-**Limites e evolução** • três testes locais cobriram o snapshot completo e as regras de consistência. PostgreSQL, Power BI, notebook e Streamlit ainda precisam de execução com as dependências instaladas. Um próximo passo é versionar metas por unidade e mês.
+## Validação local
+
+Os três testes passaram em SQLite. Duas cargas reproduziram o mesmo total de itens, receita e custo. Uma falha por chave duplicada reverteu a substituição e preservou os totais anteriores. Cobertura parcial de 130/147 linhas (88,44%) em `sales.py` e `warehouse.py`.
+
+Faltam os testes com PostgreSQL, notebook e Streamlit. O painel Streamlit pode rodar com o CSV no Ubuntu.
+
+### Power BI Desktop
+
+A validação das consultas M, relacionamentos e medidas DAX requer uma máquina compatível com Power BI Desktop. Consulte o [roteiro separado](docs/powerbi.md).
+
+Medição dos testes de domínio com `sys.monitoring` e linhas executáveis do módulo `trace` no CPython 3.14.4. A instalação completa em Python 3.12 e a cobertura com pytest-cov aguardam validação.
 
 ## Validação e contribuição
 
-O fluxo [.github/workflows/ci.yml](.github/workflows/ci.yml) está configurado para push e pull request. A validação de containers e a captura da interface dependem de execução em ambiente com rede e Docker. Consulte [contribuição](CONTRIBUTING.md), [segurança](SECURITY.md) e [alterações](CHANGELOG.md).
+O fluxo [.github/workflows/ci.yml](.github/workflows/ci.yml) está configurado para push e pull request. Em pushes na main ou em tags v*, a publicação no GHCR usa o SHA do commit após os testes e a análise da imagem. A validação de containers e a captura da interface dependem de execução em ambiente com rede e Docker. Consulte [contribuição](CONTRIBUTING.md), [segurança](SECURITY.md) e [alterações](CHANGELOG.md).
 
 Eduardo de Brito Ruas • Engenharia da Computação — Universidade de Brasília (UnB) • [MIT](LICENSE)
