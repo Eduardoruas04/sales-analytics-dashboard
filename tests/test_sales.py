@@ -25,6 +25,16 @@ class Snapshot(unittest.TestCase):
                 else:
                     self.assertEqual(len(list(extract(path))), 1)
 
+    def test_schema_drift(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "items.csv"
+            path.write_text("item_id,unexpected\n1,2\n")
+            with self.assertRaisesRegex(ValueError, "Cabeçalho"):
+                list(extract(path))
+            path.write_text(",".join(next(generate()))+"\n"+","*25+"\n")
+            with self.assertRaisesRegex(ValueError, "excedentes"):
+                list(extract(path))
+
     def test_star(self):
         from sales import export
         with tempfile.TemporaryDirectory() as folder, sqlite3.connect(":memory:") as db:
@@ -38,8 +48,11 @@ class Snapshot(unittest.TestCase):
                 else:
                     db.execute(sql, params)
 
+            query = "SELECT count(*), sum(total), sum(cost) FROM sales"
             replace_snapshot(execute, extract(path))
+            first = db.execute(query).fetchone()
             replace_snapshot(execute, extract(path))
+            self.assertEqual(first, db.execute(query).fetchone())
             self.assertEqual(db.execute("SELECT count(*) FROM monthly").fetchone()[0], 24)
             self.assertGreater(db.execute("SELECT count(*) FROM sales").fetchone()[0], 100000)
             print(db.execute("SELECT store,sum(total),count(distinct sale_id),sum(cost) FROM sales WHERE status='Concluída' GROUP BY store").fetchall())

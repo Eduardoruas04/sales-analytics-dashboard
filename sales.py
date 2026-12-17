@@ -63,7 +63,14 @@ def extract(path: Path = PATH) -> Iterator[dict]:
     seen: dict = {}
     orders: dict = {}
     with path.open() as stream:
-        for raw in csv.DictReader(stream):
+        reader = csv.DictReader(stream)
+        expected = set(next(generate()))
+        fields = reader.fieldnames or []
+        if len(fields) != len(expected) or set(fields) != expected:
+            raise ValueError("Cabeçalho incompatível com a origem de vendas")
+        for raw in reader:
+            if None in raw:
+                raise ValueError("Linha com colunas excedentes")
             row = {key: (value or "").strip() for key, value in raw.items()}
             row["customer_id"] = row.get("customer_id") or "0"
             for key in "sale_id item_id customer_id size_ml quantity unit_price unit_cost discount total".split():

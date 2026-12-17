@@ -47,7 +47,7 @@ Em Análise de produtos, filtre Shopping e Shake e compare o acumulado ABC. Em A
 
 **Arquivos** • sales.py gera e verifica valores em centavos. warehouse.py executa lotes transacionais via SQLAlchemy. sql/schema.sql contém dimensões, fato e views. app.py renderiza o painel. Para abrir analysis.ipynb, instale JupyterLab e nbformat no ambiente e execute `jupyter lab`. Consulte a [implementação Power BI](docs/powerbi.md) e o [dicionário](docs/data.md).
 
-**Limites e evolução** • dois testes locais cobriram o snapshot completo e as regras de consistência. PostgreSQL, Power BI, notebook e Streamlit ainda precisam de execução com as dependências instaladas. Um próximo passo é versionar metas por unidade e mês.
+**Limites e evolução** • três testes locais cobriram o snapshot completo e as regras de consistência. PostgreSQL, Power BI, notebook e Streamlit ainda precisam de execução com as dependências instaladas. Um próximo passo é versionar metas por unidade e mês.
 
 ## Validação e contribuição
 
