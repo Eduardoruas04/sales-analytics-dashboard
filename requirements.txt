@@ -2,7 +2,7 @@ pandas==2.2.3
 numpy==2.2.6
 SQLAlchemy==2.0.41
 psycopg[binary]==3.2.9
-streamlit==1.46.1
+streamlit==1.68.0
 plotly==6.1.2
-pytest==8.4.1
+pytest==9.2.0
 pytest-cov==6.2.1

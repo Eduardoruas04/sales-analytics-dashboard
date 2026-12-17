@@ -28,11 +28,11 @@ Abra [http://127.0.0.1:8501](http://127.0.0.1:8501). Para encerrar preservando v
 
 ## Execução local
 
-Use Python 3.12, venv e pip em Linux. Os testes de domínio usam a biblioteca padrão.
+Use uv e Make em Linux. Os testes de domínio usam a biblioteca padrão.
 
 ~~~bash
-python3 -m venv .venv
-source .venv/bin/activate
+uv venv --python 3.12 --seed .venv312
+source .venv312/bin/activate
 make install
 make test
 python3 sales.py
@@ -49,18 +49,16 @@ Em Análise de produtos, filtre Shopping e Shake e compare o acumulado ABC. Em A
 
 ## Validação local
 
-Os três testes passaram em SQLite. Duas cargas reproduziram o mesmo total de itens, receita e custo. Uma falha por chave duplicada reverteu a substituição e preservou os totais anteriores. Cobertura parcial de 130/147 linhas (88,44%) em `sales.py` e `warehouse.py`.
-
-Faltam os testes com PostgreSQL, notebook e Streamlit. O painel Streamlit pode rodar com o CSV no Ubuntu.
+Python 3.12.16 no Ubuntu, com pytest-cov e Docker Compose. Os três testes passaram com 115 de 130 instruções cobertas (88,46%) em `sales.py` e `warehouse.py`. A suíte SQLite inclui a reversão de uma carga com chave duplicada. Duas cargas sucessivas no PostgreSQL 16 produziram, cada uma, 146.051 itens e receita de R$ 3.417.678,80 em pedidos concluídos. O notebook foi executado com Jupyter e o painel Streamlit exibiu os dados do PostgreSQL.
 
 ### Power BI Desktop
 
-A validação das consultas M, relacionamentos e medidas DAX requer uma máquina compatível com Power BI Desktop. Consulte o [roteiro separado](docs/powerbi.md).
+A validação das consultas M, dos relacionamentos e das medidas DAX permanece separada e requer Power BI Desktop. Consulte o [roteiro](docs/powerbi.md).
 
-Medição dos testes de domínio com `sys.monitoring` e linhas executáveis do módulo `trace` no CPython 3.14.4. A instalação completa em Python 3.12 e a cobertura com pytest-cov aguardam validação.
+![Captura da aplicação em Chromium](docs/interface.png)
 
 ## Validação e contribuição
 
-O fluxo [.github/workflows/ci.yml](.github/workflows/ci.yml) está configurado para push e pull request. Em pushes na main ou em tags v*, a publicação no GHCR usa o SHA do commit após os testes e a análise da imagem. A validação de containers e a captura da interface dependem de execução em ambiente com rede e Docker. Consulte [contribuição](CONTRIBUTING.md), [segurança](SECURITY.md) e [alterações](CHANGELOG.md).
+O fluxo [.github/workflows/ci.yml](.github/workflows/ci.yml) está configurado para push e pull request. Em pushes na main ou em tags v*, a publicação no GHCR usa o SHA do commit após os testes e a análise da imagem. Consulte [contribuição](CONTRIBUTING.md), [segurança](SECURITY.md) e [alterações](CHANGELOG.md).
 
 Eduardo de Brito Ruas • Engenharia da Computação — Universidade de Brasília (UnB) • [MIT](LICENSE)
