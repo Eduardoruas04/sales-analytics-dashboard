@@ -1,0 +1,16 @@
+Receita = CALCULATE(SUM(fact_item[total]),fact_item[status]="Concluída") / 100
+Bruta = CALCULATE(SUM(fact_item[gross]),fact_item[status]="Concluída") / 100
+CMV = CALCULATE(SUM(fact_item[cost]),fact_item[status]="Concluída") / 100
+Lucro = [Receita] - [CMV]
+Margem = DIVIDE([Lucro],[Receita])
+Pedidos = CALCULATE(DISTINCTCOUNT(fact_item[sale_id]),fact_item[status]="Concluída")
+Itens = CALCULATE(SUM(fact_item[quantity]),fact_item[status]="Concluída")
+Ticket = DIVIDE([Receita],[Pedidos])
+Cancelamento = 1 - DIVIDE([Pedidos],DISTINCTCOUNT(fact_item[sale_id]))
+Anterior = CALCULATE([Receita],DATEADD(dim_date[day],-1,MONTH))
+AnoAnterior = CALCULATE([Receita],DATEADD(dim_date[day],-1,YEAR))
+Mensal = DIVIDE([Receita]-[Anterior],[Anterior])
+Anual = DIVIDE([Receita]-[AnoAnterior],[AnoAnterior])
+Meta = 150000
+Ranking = RANKX(ALLSELECTED(dim_product[product]),[Receita],,DESC,Dense)
+ABC = VAR R = [Receita] VAR P = ALLSELECTED(dim_product[product]) VAR A = DIVIDE(SUMX(FILTER(P,[Receita]>R),[Receita]),CALCULATE([Receita],P)) RETURN SWITCH(TRUE(),A<0.8,"A",A<0.95,"B","C")
