@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ci
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U app" --health-interval=5s --health-timeout=5s --health-retries=15
+    env:
+      DATABASE_URL: postgresql+psycopg://app:${{ github.run_id }}-ci@localhost/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: make install
+      - run: make test
+      - run: python warehouse.py && python warehouse.py
+      - run: python -m pytest --cov=sales --cov=warehouse
+      - run: docker build -t local/app:ci .
+      - run: make config && make up
+      - run: curl --fail http://127.0.0.1:8501/_stcore/health
+      - if: always()
+        run: docker compose down -v
