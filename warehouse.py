@@ -2,7 +2,7 @@
 import logging
 import os
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 from sales import export, extract
 
@@ -34,27 +34,32 @@ def insert_sql(table: str, row: dict) -> str:
     return f"INSERT INTO {table} ({','.join(row)}) VALUES ({','.join(':'+k for k in row)})"
 
 
+def replace_snapshot(execute: Callable, rows: Iterable[dict]) -> None:
+    """Exige transação externa e suporte a execução em lote."""
+    for query in Path("sql/schema.sql").read_text().split(";"):
+        if query.strip():
+            execute(query, {})
+    for table in ("fact_item", "dim_store", "dim_product", "dim_date"):
+        execute(f"DELETE FROM {table}", {})
+    batch: list = []
+    for table, row in statements(rows):
+        if table != "fact_item":
+            execute(insert_sql(table, row), row)
+            continue
+        batch.append(row)
+        if len(batch) == 2000:
+            execute(insert_sql(table, row), batch)
+            batch.clear()
+    if batch:
+        execute(insert_sql("fact_item", batch[0]), batch)
+
+
 def load(url: str) -> None:
     from sqlalchemy import create_engine, text
 
     engine = create_engine(url)
     with engine.begin() as connection:
-        for query in Path("sql/schema.sql").read_text().split(";"):
-            if query.strip():
-                connection.execute(text(query))
-        for table in ("fact_item", "dim_store", "dim_product", "dim_date"):
-            connection.execute(text(f"DELETE FROM {table}"))
-        batch: list = []
-        for table, row in statements(extract()):
-            if table != "fact_item":
-                connection.execute(text(insert_sql(table, row)), row)
-                continue
-            batch.append(row)
-            if len(batch) == 2000:
-                connection.execute(text(insert_sql(table, row)), batch)
-                batch.clear()
-        if batch:
-            connection.execute(text(insert_sql("fact_item", batch[0])), batch)
+        replace_snapshot(lambda sql, params: connection.execute(text(sql), params), extract())
         logging.info("event=loaded rows=%s", connection.scalar(text("SELECT count(*) FROM sales")))
 
 

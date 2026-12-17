@@ -10,11 +10,13 @@ CREATE TABLE IF NOT EXISTS fact_item(
  total integer check(total=gross-discount));
 CREATE INDEX IF NOT EXISTS ix_sales ON fact_item(store_id,day);
 CREATE INDEX IF NOT EXISTS ix_order ON fact_item(sale_id);
-CREATE VIEW IF NOT EXISTS sales AS
+DROP VIEW IF EXISTS monthly;
+DROP VIEW IF EXISTS sales;
+CREATE VIEW sales AS
  SELECT f.*,s.store,p.product,p.category,p.size_ml,d.month_key
  FROM fact_item f JOIN dim_store s USING(store_id)
  JOIN dim_product p USING(product_id) JOIN dim_date d USING(day);
-CREATE VIEW IF NOT EXISTS monthly AS
+CREATE VIEW monthly AS
  WITH amounts AS (
  SELECT month_key,sum(total) AS revenue FROM sales WHERE status='Concluída' GROUP BY month_key)
  SELECT *,lag(revenue) OVER(ORDER BY month_key) AS previous,

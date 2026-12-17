@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from sales import extract, generate
-from warehouse import insert_sql, statements
+from warehouse import replace_snapshot
 
 
 class Snapshot(unittest.TestCase):
@@ -30,9 +30,16 @@ class Snapshot(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, sqlite3.connect(":memory:") as db:
             path = Path(folder) / "items.csv"
             export(path)
-            db.executescript("PRAGMA foreign_keys=ON;" + Path("sql/schema.sql").read_text())
-            for table, row in statements(extract(path)):
-                db.execute(insert_sql(table, row), row)
+            db.execute("PRAGMA foreign_keys=ON")
+
+            def execute(sql, params):
+                if isinstance(params, list):
+                    db.executemany(sql, params)
+                else:
+                    db.execute(sql, params)
+
+            replace_snapshot(execute, extract(path))
+            replace_snapshot(execute, extract(path))
             self.assertEqual(db.execute("SELECT count(*) FROM monthly").fetchone()[0], 24)
             self.assertGreater(db.execute("SELECT count(*) FROM sales").fetchone()[0], 100000)
             print(db.execute("SELECT store,sum(total),count(distinct sale_id),sum(cost) FROM sales WHERE status='Concluída' GROUP BY store").fetchall())

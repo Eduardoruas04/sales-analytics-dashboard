@@ -10,4 +10,4 @@ Sincronize filtros day, store, product, category, channel e payment. Páginas su
 5. Temporal com Pedidos por hour e Mensal e Anual por mês.
 6. Unidades com Receita, Lucro e Pedidos por store.
 
-Conferir Receita de R$ 3.416.678,80 sem filtros. A meta mensal é ilustrativa. Desktop indisponível no Linux desta entrega. M e DAX ainda exigem validação, sem PBIX/PBIP.
+Conferir Receita de R$ 3.417.678,80 sem filtros. A meta mensal é ilustrativa. Desktop indisponível no Linux desta entrega. M e DAX ainda exigem validação, sem PBIX/PBIP.
